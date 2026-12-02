@@ -1,4 +1,6 @@
-# payroll_run - AI test pipeline for payroll
+# FDD Test Case & Execution Studio
+
+AI test pipeline for payroll: reads a Word FDD, generates test cases, finds matching tests in the existing repo (reuse / extend / new) before writing anything new, then runs them and reports traceability.
 
 Python + pytest + Playwright framework with an AI pipeline that turns a Functional Design Document (Word FDD)
 into reviewed test cases, finds or writes the tests, builds the data, runs them and reports traceability.
