@@ -1,0 +1,281 @@
+{
+  "requirement_id": "FDD-002",
+  "source": "C:\\Users\\Geetanjali\\edureka\\payroll_run\\requirements\\FDD-002_LTA_and_Payroll_Demo.docx",
+  "generated_at": "2026-11-18T14:17:36",
+  "prompt": ".claude\\skills\\test-case-generation\\references\\instructions.md",
+  "instructions": "",
+  "model": "gpt-4o-mini",
+  "knowledge_base": [
+    "domain/india_lta.md#Overview",
+    "domain/india_lta.md#Typical validations to test",
+    "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)"
+  ],
+  "source_sha1": "cd6dbf906bfa6c16ececc5bd438123d10618b53d",
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "Journey Name, From Date and To Date show the entered values; claim not saved."
+    },
+    {
+      "id": "AC2",
+      "text": "Flow parameters show the entered values; flow not submitted."
+    }
+  ],
+  "uncovered_criteria": [],
+  "cases": [
+    {
+      "id": "TC-FDD-002-01",
+      "product": "GP India - LTA Journey Entry",
+      "requirement_ref": "BR-01, DEMO-01",
+      "title": "Enter an LTA journey with valid details",
+      "type": "positive",
+      "priority": "medium",
+      "covers": [
+        "AC1"
+      ],
+      "preconditions": [],
+      "steps": [
+        {
+          "action": "Open the Leave Travel Assistance Claim page",
+          "expected": "Leave Travel Assistance Claim page is displayed."
+        },
+        {
+          "action": "Add a journey with Journey Name, From Date (today) and To Date (today + 7 days)",
+          "expected": "Journey Name, From Date and To Date show the entered values."
+        }
+      ],
+      "expected_result": "Journey Name, From Date and To Date show the entered values; claim not saved.",
+      "data_fields": [
+        {
+          "name": "Journey Name",
+          "kind": "text",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "Business Trip"
+        },
+        {
+          "name": "From Date",
+          "kind": "date",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "today"
+        },
+        {
+          "name": "To Date",
+          "kind": "date",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "+7d"
+        }
+      ],
+      "db_check": "",
+      "source_section": "2. Business Rules",
+      "context_sources": [
+        "domain/india_lta.md#Overview"
+      ],
+      "tags": [],
+      "review": "draft"
+    },
+    {
+      "id": "TC-FDD-002-02",
+      "product": "GP India - LTA Journey Entry",
+      "requirement_ref": "BR-01, DEMO-01",
+      "title": "Enter an LTA journey with To Date before From Date shows an error",
+      "type": "negative",
+      "priority": "medium",
+      "covers": [
+        "AC1"
+      ],
+      "preconditions": [],
+      "steps": [
+        {
+          "action": "Open the Leave Travel Assistance Claim page",
+          "expected": "Leave Travel Assistance Claim page is displayed."
+        },
+        {
+          "action": "Add a journey with Journey Name, From Date (today) and To Date (today - 1 day)",
+          "expected": "Error message displayed for To Date before From Date."
+        }
+      ],
+      "expected_result": "Error message displayed for To Date before From Date.",
+      "data_fields": [
+        {
+          "name": "Journey Name",
+          "kind": "text",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "Business Trip"
+        },
+        {
+          "name": "From Date",
+          "kind": "date",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "today"
+        },
+        {
+          "name": "To Date",
+          "kind": "date",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "-1d"
+        }
+      ],
+      "db_check": "",
+      "source_section": "2. Business Rules",
+      "context_sources": [
+        "domain/india_lta.md#Typical validations to test"
+      ],
+      "tags": [],
+      "review": "draft"
+    },
+    {
+      "id": "TC-FDD-002-03",
+      "product": "GP India - Payroll Flow",
+      "requirement_ref": "BR-03, DEMO-02",
+      "title": "Fill the Calculate Payroll flow with valid parameters",
+      "type": "positive",
+      "priority": "high",
+      "covers": [
+        "AC2"
+      ],
+      "preconditions": [],
+      "steps": [
+        {
+          "action": "Open the Submit a Flow page",
+          "expected": "Submit a Flow page is displayed."
+        },
+        {
+          "action": "Select the Legislative Data Group, enter Payroll Flow name, select Payroll and Payroll Period",
+          "expected": "Flow parameters show the entered values."
+        }
+      ],
+      "expected_result": "Flow parameters show the entered values; flow not submitted.",
+      "data_fields": [
+        {
+          "name": "Legislative Data Group",
+          "kind": "text",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU Legislative Data Group"
+        },
+        {
+          "name": "Payroll Flow Name",
+          "kind": "text",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "Payroll Flow - 2023-10-01"
+        },
+        {
+          "name": "Payroll",
+          "kind": "text",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "Payroll Period",
+          "kind": "text",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        }
+      ],
+      "db_check": "",
+      "source_section": "2. Business Rules",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)"
+      ],
+      "tags": [],
+      "review": "draft"
+    },
+    {
+      "id": "TC-FDD-002-04",
+      "product": "GP India - Payroll Flow",
+      "requirement_ref": "BR-03, DEMO-02",
+      "title": "Fill the Calculate Payroll flow with missing mandatory fields shows an error",
+      "type": "negative",
+      "priority": "high",
+      "covers": [
+        "AC2"
+      ],
+      "preconditions": [],
+      "steps": [
+        {
+          "action": "Open the Submit a Flow page",
+          "expected": "Submit a Flow page is displayed."
+        },
+        {
+          "action": "Leave mandatory fields empty and attempt to fill the flow",
+          "expected": "Error message displayed for missing mandatory fields."
+        }
+      ],
+      "expected_result": "Error message displayed for missing mandatory fields.",
+      "data_fields": [
+        {
+          "name": "Legislative Data Group",
+          "kind": "text",
+          "rule": "empty",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": ""
+        },
+        {
+          "name": "Payroll Flow Name",
+          "kind": "text",
+          "rule": "empty",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": ""
+        },
+        {
+          "name": "Payroll",
+          "kind": "text",
+          "rule": "empty",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": ""
+        },
+        {
+          "name": "Payroll Period",
+          "kind": "text",
+          "rule": "empty",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": ""
+        }
+      ],
+      "db_check": "",
+      "source_section": "2. Business Rules",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)"
+      ],
+      "tags": [],
+      "review": "draft"
+    }
+  ]
+}

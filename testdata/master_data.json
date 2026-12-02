@@ -1,0 +1,21 @@
+{
+  "_note": "Default master data (RULES.docx): used when the test script does not provide a value. Payroll Flow is new per run.",
+  "GP India": {
+    "legislative_data_group": "AU Legislative Data Group",
+    "flow_pattern": "Calculate Payroll",
+    "payroll": "AU Monthly Payroll",
+    "payroll_period": "2010 Monthly Calendar | 2010-01-01 | 2010-01-31",
+    "payroll_flow_prefix": "STD_DED"
+  },
+  "Time Management": {
+    "worker": "E21454"
+  },
+  "Talent Review": {
+    "meeting_statuses": [
+      "Canceled",
+      "Complete",
+      "Process job error",
+      "Process job in progress"
+    ]
+  }
+}

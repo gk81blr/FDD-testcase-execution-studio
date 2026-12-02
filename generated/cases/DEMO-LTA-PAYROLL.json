@@ -1,0 +1,200 @@
+{
+  "requirement_id": "DEMO-LTA-PAYROLL",
+  "source": "Demo: LTA + payroll run (no FDD)",
+  "generated_at": "2026-11-17T12:27:12",
+  "prompt": "Claude Code skill: test-case-generation",
+  "instructions": "",
+  "model": "claude-code",
+  "knowledge_base": [
+    "catalogue/LtaClaimPage",
+    "catalogue/PayrollPage",
+    "domain/oracle_fusion_navigation.md#Leave Travel Assistance claim (employee self-service)",
+    "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+    "references/RULES.docx"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "An employee can enter a Leave Travel Assistance claim journey with a journey name, From Date and To Date."
+    },
+    {
+      "id": "AC2",
+      "text": "A payroll administrator can fill the Calculate Payroll flow with Legislative Data Group, Payroll Flow name, Payroll and Payroll Period."
+    }
+  ],
+  "uncovered_criteria": [],
+  "cases": [
+    {
+      "id": "TC-DEMO-LTA-PAYROLL-01",
+      "product": "GP India - Leave Travel Assistance",
+      "requirement_ref": "AC1",
+      "title": "Employee enters a Leave Travel Assistance claim journey with name and from/to dates",
+      "type": "positive",
+      "priority": "medium",
+      "covers": [
+        "AC1"
+      ],
+      "preconditions": [
+        "Employee can sign in to Oracle Fusion.",
+        "Sample only: the claim is not saved or submitted."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the employee.",
+          "expected": ""
+        },
+        {
+          "action": "Open the Leave Travel Assistance Claim page (Navigator > Me > Pay > Leave Travel Assistance Claim).",
+          "expected": "LTA claim page opens."
+        },
+        {
+          "action": "Add a journey with a journey name, From Date and To Date.",
+          "expected": "Journey row is added."
+        },
+        {
+          "action": "Check the journey name and the From and To dates on the page.",
+          "expected": "Journey name, From Date and To Date show the entered values."
+        }
+      ],
+      "expected_result": "The LTA journey shows the entered name and dates; nothing is saved.",
+      "data_fields": [
+        {
+          "name": "journey_name",
+          "kind": "text",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        },
+        {
+          "name": "from_date",
+          "kind": "date",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "today"
+        },
+        {
+          "name": "to_date",
+          "kind": "date",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "+7d"
+        }
+      ],
+      "db_check": "",
+      "source_section": "Demo",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Leave Travel Assistance claim (employee self-service)",
+        "catalogue/LtaClaimPage"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "lta"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-DEMO-LTA-PAYROLL-02",
+      "product": "GP India - Payroll",
+      "requirement_ref": "AC2",
+      "title": "Payroll administrator fills the Calculate Payroll flow with LDG, payroll flow name, payroll and payroll period (stops before Submit)",
+      "type": "positive",
+      "priority": "high",
+      "covers": [
+        "AC2"
+      ],
+      "preconditions": [
+        "Payroll administrator can sign in to Oracle Fusion.",
+        "Demo only: the flow is not submitted, so no payroll is run."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator.",
+          "expected": ""
+        },
+        {
+          "action": "Open Submit a Flow (Navigator > My Client Groups > Payroll > Submit a Flow).",
+          "expected": "Submit a Flow page opens."
+        },
+        {
+          "action": "Select the Legislative Data Group and the Calculate Payroll flow pattern.",
+          "expected": "Calculate Payroll parameters page opens."
+        },
+        {
+          "action": "Enter a new Payroll Flow name and pick the Payroll and Payroll Period.",
+          "expected": "Fields are filled."
+        },
+        {
+          "action": "Check the Payroll Flow name, Payroll and Payroll Period on the page.",
+          "expected": "Fields show the entered values; the flow is not submitted."
+        }
+      ],
+      "expected_result": "Calculate Payroll flow parameters are filled with the master data; no payroll run is triggered.",
+      "data_fields": [
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU Legislative Data Group"
+        },
+        {
+          "name": "flow_pattern",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "Calculate Payroll"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU Monthly Payroll"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "2010 Monthly Calendar | 2010-01-01 | 2010-01-31"
+        }
+      ],
+      "db_check": "",
+      "source_section": "Demo",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "catalogue/PayrollPage",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression"
+      ],
+      "review": "draft"
+    }
+  ]
+}

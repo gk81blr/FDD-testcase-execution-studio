@@ -1,0 +1,1523 @@
+{
+  "requirement_id": "STD-DED-80K",
+  "source": "requirements/Standard_Deduction_80000_FDD_and_DFD-v2.docx",
+  "generated_at": "2026-11-17T11:51:36",
+  "prompt": "Claude Code skill: test-case-generation",
+  "instructions": "",
+  "model": "claude-code",
+  "knowledge_base": [
+    "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+    "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+    "domain/payroll_glossary.md#Statement of Earnings (SOE)",
+    "domain/test_conventions.md#Shared demo environment",
+    "references/RULES.docx"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "BR-01: Standard deduction applies only to income under the head Salaries (including pension); non-salaried and consultants get 0."
+    },
+    {
+      "id": "AC2",
+      "text": "BR-02: STD_DED_MAX_LIMIT in the Tax Setup / Master table is 80,000 for this test cycle."
+    },
+    {
+      "id": "AC3",
+      "text": "BR-03: Allowable deduction = MIN(Gross_Salary, 80000); net taxable salary is never below 0."
+    },
+    {
+      "id": "AC4",
+      "text": "BR-04: The 80,000 limit applies to both the New (115BAC) and Old tax regimes."
+    },
+    {
+      "id": "AC5",
+      "text": "5.1: The Tax Setup screen shows 80,000 before the payroll run."
+    },
+    {
+      "id": "AC6",
+      "text": "5.1: The Tax Computation Worksheet line 'Standard Deduction u/s 16(ia) [Test Mode]' shows the applied deduction (up to 80,000)."
+    },
+    {
+      "id": "AC7",
+      "text": "5.2: If STD_DED_LIMIT is NULL or 0, payroll processing halts with error ERR_TAX_004."
+    },
+    {
+      "id": "AC8",
+      "text": "5.2: The 80,000 cap is annual and flat - not prorated for mid-year joiners."
+    },
+    {
+      "id": "AC9",
+      "text": "DFD 3.0: Payroll results / logs (D2) record APPLIED_DEDUCTION and NET_TAXABLE_SAL = GROSS_SALARY - APPLIED_DEDUCTION."
+    }
+  ],
+  "uncovered_criteria": [],
+  "cases": [
+    {
+      "id": "TC-STD-DED-80K-01",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "BR-02, 5.1 Tax Setup Screen, DFD 1.0",
+      "title": "Tax setup stores the Standard Deduction limit of 80,000 before the payroll run",
+      "type": "positive",
+      "priority": "high",
+      "covers": [
+        "AC2",
+        "AC5"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only (FDD target environment).",
+        "Needs page object: Tax Setup / Master screen (not in the app catalogue yet)."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator.",
+          "expected": ""
+        },
+        {
+          "action": "Open the Tax Setup / Master screen and find rule IND_STD_DED_TEST_80K.",
+          "expected": "Rule IND_STD_DED_TEST_80K is listed."
+        },
+        {
+          "action": "Read the Standard Deduction (STD_DED_LIMIT) field.",
+          "expected": "Field displays 80,000 (80000.00)."
+        }
+      ],
+      "expected_result": "Setup confirmed: STD_DED_LIMIT = 80000.00 for IND_STD_DED_TEST_80K.",
+      "data_fields": [
+        {
+          "name": "rule_id",
+          "kind": "code",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "IND_STD_DED_TEST_80K"
+        },
+        {
+          "name": "std_ded_limit",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "80000.00"
+        }
+      ],
+      "db_check": "TAX_SETUP_MASTER: RULE_ID = IND_STD_DED_TEST_80K has STD_DED_LIMIT = 80000.00",
+      "source_section": "2. Business Rules; 5.1 UI & Payslip Verification Points",
+      "context_sources": [
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction",
+        "setup"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-02",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "UAT-01, BR-01, BR-03, BR-04, 5.1",
+      "title": "UAT-01 Salaried employee, new regime, gross 12,00,000 gets the full 80,000 deduction",
+      "type": "positive",
+      "priority": "high",
+      "covers": [
+        "AC1",
+        "AC3",
+        "AC4",
+        "AC6",
+        "AC9"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only (FDD target environment).",
+        "Tax setup rule IND_STD_DED_TEST_80K has STD_DED_LIMIT = 80000.00 (TC-01).",
+        "A test employee exists with the income type, regime and gross salary in the test data.",
+        "Runs a payroll flow in a shared environment: roll it back after the test."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator (QA / UAT sandbox).",
+          "expected": ""
+        },
+        {
+          "action": "Confirm the test employee's Income Type, Tax Regime and annual Gross Salary in the Employee Master as in the test data.",
+          "expected": "Employee data matches the test data."
+        },
+        {
+          "action": "Navigator > My Client Groups > Payroll > Submit a Flow; select the Legislative Data Group and the Calculate Payroll flow pattern.",
+          "expected": "Calculate Payroll parameters page opens."
+        },
+        {
+          "action": "Enter a new Payroll Flow name, the Payroll and the current Payroll Period from the test data, then Submit.",
+          "expected": "Flow is submitted and appears on Payroll Flows."
+        },
+        {
+          "action": "Wait until the flow status is Completed.",
+          "expected": "Flow status: Completed, no errors for the employee."
+        },
+        {
+          "action": "Open the employee's Tax Computation Worksheet for the run.",
+          "expected": "Line \"Standard Deduction u/s 16(ia) [Test Mode]\" shows 80,000."
+        },
+        {
+          "action": "Check the payroll results / logs (D2) for the employee.",
+          "expected": "APPLIED_DEDUCTION = 80,000; NET_TAXABLE_SAL = 11,20,000."
+        },
+        {
+          "action": "Clean up: roll back the payroll flow.",
+          "expected": "Payroll results for the flow are removed."
+        }
+      ],
+      "expected_result": "Deduction 80,000; taxable salary 11,20,000.",
+      "data_fields": [
+        {
+          "name": "income_type",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "SALARIED"
+        },
+        {
+          "name": "tax_regime",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "NEW"
+        },
+        {
+          "name": "gross_salary",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "1200000"
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "Payroll output (D2): APPLIED_DEDUCTION = 80000.00, NET_TAXABLE_SAL = 1120000.00",
+      "source_section": "6. QA Acceptance Criteria & Test Matrix",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/payroll_glossary.md#Statement of Earnings (SOE)",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-03",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "UAT-02, BR-04",
+      "title": "UAT-02 Salaried employee, old regime, gross 10,00,000 gets the full 80,000 deduction",
+      "type": "positive",
+      "priority": "high",
+      "covers": [
+        "AC1",
+        "AC3",
+        "AC4"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only (FDD target environment).",
+        "Tax setup rule IND_STD_DED_TEST_80K has STD_DED_LIMIT = 80000.00 (TC-01).",
+        "A test employee exists with the income type, regime and gross salary in the test data.",
+        "Runs a payroll flow in a shared environment: roll it back after the test."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator (QA / UAT sandbox).",
+          "expected": ""
+        },
+        {
+          "action": "Confirm the test employee's Income Type, Tax Regime and annual Gross Salary in the Employee Master as in the test data.",
+          "expected": "Employee data matches the test data."
+        },
+        {
+          "action": "Navigator > My Client Groups > Payroll > Submit a Flow; select the Legislative Data Group and the Calculate Payroll flow pattern.",
+          "expected": "Calculate Payroll parameters page opens."
+        },
+        {
+          "action": "Enter a new Payroll Flow name, the Payroll and the current Payroll Period from the test data, then Submit.",
+          "expected": "Flow is submitted and appears on Payroll Flows."
+        },
+        {
+          "action": "Wait until the flow status is Completed.",
+          "expected": "Flow status: Completed, no errors for the employee."
+        },
+        {
+          "action": "Open the employee's Tax Computation Worksheet for the run.",
+          "expected": "Line \"Standard Deduction u/s 16(ia) [Test Mode]\" shows 80,000."
+        },
+        {
+          "action": "Check the payroll results / logs (D2) for the employee.",
+          "expected": "APPLIED_DEDUCTION = 80,000; NET_TAXABLE_SAL = 9,20,000."
+        },
+        {
+          "action": "Clean up: roll back the payroll flow.",
+          "expected": "Payroll results for the flow are removed."
+        }
+      ],
+      "expected_result": "Deduction 80,000; taxable salary 9,20,000 (same limit applies in the old regime).",
+      "data_fields": [
+        {
+          "name": "income_type",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "SALARIED"
+        },
+        {
+          "name": "tax_regime",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "OLD"
+        },
+        {
+          "name": "gross_salary",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "1000000"
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "Payroll output (D2): APPLIED_DEDUCTION = 80000.00, NET_TAXABLE_SAL = 920000.00",
+      "source_section": "6. QA Acceptance Criteria & Test Matrix",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/payroll_glossary.md#Statement of Earnings (SOE)",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-04",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "UAT-03, BR-03",
+      "title": "UAT-03 Boundary: gross 65,000 below the cap - deduction equals gross, taxable salary 0",
+      "type": "boundary",
+      "priority": "high",
+      "covers": [
+        "AC3"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only (FDD target environment).",
+        "Tax setup rule IND_STD_DED_TEST_80K has STD_DED_LIMIT = 80000.00 (TC-01).",
+        "A test employee exists with the income type, regime and gross salary in the test data.",
+        "Runs a payroll flow in a shared environment: roll it back after the test."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator (QA / UAT sandbox).",
+          "expected": ""
+        },
+        {
+          "action": "Confirm the test employee's Income Type, Tax Regime and annual Gross Salary in the Employee Master as in the test data.",
+          "expected": "Employee data matches the test data."
+        },
+        {
+          "action": "Navigator > My Client Groups > Payroll > Submit a Flow; select the Legislative Data Group and the Calculate Payroll flow pattern.",
+          "expected": "Calculate Payroll parameters page opens."
+        },
+        {
+          "action": "Enter a new Payroll Flow name, the Payroll and the current Payroll Period from the test data, then Submit.",
+          "expected": "Flow is submitted and appears on Payroll Flows."
+        },
+        {
+          "action": "Wait until the flow status is Completed.",
+          "expected": "Flow status: Completed, no errors for the employee."
+        },
+        {
+          "action": "Open the employee's Tax Computation Worksheet for the run.",
+          "expected": "Line \"Standard Deduction u/s 16(ia) [Test Mode]\" shows 65,000."
+        },
+        {
+          "action": "Check the payroll results / logs (D2) for the employee.",
+          "expected": "APPLIED_DEDUCTION = 65,000; NET_TAXABLE_SAL = 0."
+        },
+        {
+          "action": "Clean up: roll back the payroll flow.",
+          "expected": "Payroll results for the flow are removed."
+        }
+      ],
+      "expected_result": "Deduction 65,000; taxable salary 0 (never negative).",
+      "data_fields": [
+        {
+          "name": "income_type",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "SALARIED"
+        },
+        {
+          "name": "tax_regime",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "NEW"
+        },
+        {
+          "name": "gross_salary",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "65000"
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "Payroll output (D2): APPLIED_DEDUCTION = 65000.00, NET_TAXABLE_SAL = 0.00",
+      "source_section": "6. QA Acceptance Criteria & Test Matrix",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/payroll_glossary.md#Statement of Earnings (SOE)",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-05",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "UAT-04, BR-03",
+      "title": "UAT-04 Boundary: gross exactly 80,000 - deduction 80,000, taxable salary 0",
+      "type": "boundary",
+      "priority": "high",
+      "covers": [
+        "AC3"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only (FDD target environment).",
+        "Tax setup rule IND_STD_DED_TEST_80K has STD_DED_LIMIT = 80000.00 (TC-01).",
+        "A test employee exists with the income type, regime and gross salary in the test data.",
+        "Runs a payroll flow in a shared environment: roll it back after the test."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator (QA / UAT sandbox).",
+          "expected": ""
+        },
+        {
+          "action": "Confirm the test employee's Income Type, Tax Regime and annual Gross Salary in the Employee Master as in the test data.",
+          "expected": "Employee data matches the test data."
+        },
+        {
+          "action": "Navigator > My Client Groups > Payroll > Submit a Flow; select the Legislative Data Group and the Calculate Payroll flow pattern.",
+          "expected": "Calculate Payroll parameters page opens."
+        },
+        {
+          "action": "Enter a new Payroll Flow name, the Payroll and the current Payroll Period from the test data, then Submit.",
+          "expected": "Flow is submitted and appears on Payroll Flows."
+        },
+        {
+          "action": "Wait until the flow status is Completed.",
+          "expected": "Flow status: Completed, no errors for the employee."
+        },
+        {
+          "action": "Open the employee's Tax Computation Worksheet for the run.",
+          "expected": "Line \"Standard Deduction u/s 16(ia) [Test Mode]\" shows 80,000."
+        },
+        {
+          "action": "Check the payroll results / logs (D2) for the employee.",
+          "expected": "APPLIED_DEDUCTION = 80,000; NET_TAXABLE_SAL = 0."
+        },
+        {
+          "action": "Clean up: roll back the payroll flow.",
+          "expected": "Payroll results for the flow are removed."
+        }
+      ],
+      "expected_result": "Deduction 80,000; taxable salary 0.",
+      "data_fields": [
+        {
+          "name": "income_type",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "SALARIED"
+        },
+        {
+          "name": "tax_regime",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "NEW"
+        },
+        {
+          "name": "gross_salary",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "80000"
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "Payroll output (D2): APPLIED_DEDUCTION = 80000.00, NET_TAXABLE_SAL = 0.00",
+      "source_section": "6. QA Acceptance Criteria & Test Matrix",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/payroll_glossary.md#Statement of Earnings (SOE)",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-06",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "BR-03 (MIN(Gross_Salary, 80000))",
+      "title": "Boundary: gross 80,001 just above the cap - deduction capped at 80,000, taxable salary 1",
+      "type": "boundary",
+      "priority": "medium",
+      "covers": [
+        "AC3"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only (FDD target environment).",
+        "Tax setup rule IND_STD_DED_TEST_80K has STD_DED_LIMIT = 80000.00 (TC-01).",
+        "A test employee exists with the income type, regime and gross salary in the test data.",
+        "Runs a payroll flow in a shared environment: roll it back after the test."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator (QA / UAT sandbox).",
+          "expected": ""
+        },
+        {
+          "action": "Confirm the test employee's Income Type, Tax Regime and annual Gross Salary in the Employee Master as in the test data.",
+          "expected": "Employee data matches the test data."
+        },
+        {
+          "action": "Navigator > My Client Groups > Payroll > Submit a Flow; select the Legislative Data Group and the Calculate Payroll flow pattern.",
+          "expected": "Calculate Payroll parameters page opens."
+        },
+        {
+          "action": "Enter a new Payroll Flow name, the Payroll and the current Payroll Period from the test data, then Submit.",
+          "expected": "Flow is submitted and appears on Payroll Flows."
+        },
+        {
+          "action": "Wait until the flow status is Completed.",
+          "expected": "Flow status: Completed, no errors for the employee."
+        },
+        {
+          "action": "Open the employee's Tax Computation Worksheet for the run.",
+          "expected": "Line \"Standard Deduction u/s 16(ia) [Test Mode]\" shows 80,000."
+        },
+        {
+          "action": "Check the payroll results / logs (D2) for the employee.",
+          "expected": "APPLIED_DEDUCTION = 80,000; NET_TAXABLE_SAL = 1."
+        },
+        {
+          "action": "Clean up: roll back the payroll flow.",
+          "expected": "Payroll results for the flow are removed."
+        }
+      ],
+      "expected_result": "Deduction capped at 80,000; taxable salary 1.",
+      "data_fields": [
+        {
+          "name": "income_type",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "SALARIED"
+        },
+        {
+          "name": "tax_regime",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "NEW"
+        },
+        {
+          "name": "gross_salary",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "80001"
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "Payroll output (D2): APPLIED_DEDUCTION = 80000.00, NET_TAXABLE_SAL = 1.00",
+      "source_section": "2. Business Rules & Calculation Logic",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/payroll_glossary.md#Statement of Earnings (SOE)",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-07",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "5.2 Gross Salary Below 80,000, BR-03",
+      "title": "Edge case: gross 55,000 - deduction capped at 55,000 so taxable salary is 0, never negative",
+      "type": "boundary",
+      "priority": "high",
+      "covers": [
+        "AC3"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only (FDD target environment).",
+        "Tax setup rule IND_STD_DED_TEST_80K has STD_DED_LIMIT = 80000.00 (TC-01).",
+        "A test employee exists with the income type, regime and gross salary in the test data.",
+        "Runs a payroll flow in a shared environment: roll it back after the test."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator (QA / UAT sandbox).",
+          "expected": ""
+        },
+        {
+          "action": "Confirm the test employee's Income Type, Tax Regime and annual Gross Salary in the Employee Master as in the test data.",
+          "expected": "Employee data matches the test data."
+        },
+        {
+          "action": "Navigator > My Client Groups > Payroll > Submit a Flow; select the Legislative Data Group and the Calculate Payroll flow pattern.",
+          "expected": "Calculate Payroll parameters page opens."
+        },
+        {
+          "action": "Enter a new Payroll Flow name, the Payroll and the current Payroll Period from the test data, then Submit.",
+          "expected": "Flow is submitted and appears on Payroll Flows."
+        },
+        {
+          "action": "Wait until the flow status is Completed.",
+          "expected": "Flow status: Completed, no errors for the employee."
+        },
+        {
+          "action": "Open the employee's Tax Computation Worksheet for the run.",
+          "expected": "Line \"Standard Deduction u/s 16(ia) [Test Mode]\" shows 55,000."
+        },
+        {
+          "action": "Check the payroll results / logs (D2) for the employee.",
+          "expected": "APPLIED_DEDUCTION = 55,000; NET_TAXABLE_SAL = 0."
+        },
+        {
+          "action": "Clean up: roll back the payroll flow.",
+          "expected": "Payroll results for the flow are removed."
+        }
+      ],
+      "expected_result": "Deduction 55,000; taxable salary 0 (not negative).",
+      "data_fields": [
+        {
+          "name": "income_type",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "SALARIED"
+        },
+        {
+          "name": "tax_regime",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "NEW"
+        },
+        {
+          "name": "gross_salary",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "55000"
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "Payroll output (D2): APPLIED_DEDUCTION = 55000.00, NET_TAXABLE_SAL = 0.00",
+      "source_section": "5.2 Edge Cases & Error Handling",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/payroll_glossary.md#Statement of Earnings (SOE)",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-08",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "UAT-05, BR-01",
+      "title": "UAT-05 Negative: non-salaried consultant gets no standard deduction",
+      "type": "negative",
+      "priority": "high",
+      "covers": [
+        "AC1"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only (FDD target environment).",
+        "Tax setup rule IND_STD_DED_TEST_80K has STD_DED_LIMIT = 80000.00 (TC-01).",
+        "A test employee exists with the income type, regime and gross salary in the test data.",
+        "Runs a payroll flow in a shared environment: roll it back after the test."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator (QA / UAT sandbox).",
+          "expected": ""
+        },
+        {
+          "action": "Confirm the test employee's Income Type, Tax Regime and annual Gross Salary in the Employee Master as in the test data.",
+          "expected": "Employee data matches the test data."
+        },
+        {
+          "action": "Navigator > My Client Groups > Payroll > Submit a Flow; select the Legislative Data Group and the Calculate Payroll flow pattern.",
+          "expected": "Calculate Payroll parameters page opens."
+        },
+        {
+          "action": "Enter a new Payroll Flow name, the Payroll and the current Payroll Period from the test data, then Submit.",
+          "expected": "Flow is submitted and appears on Payroll Flows."
+        },
+        {
+          "action": "Wait until the flow status is Completed.",
+          "expected": "Flow status: Completed, no errors for the employee."
+        },
+        {
+          "action": "Open the employee's Tax Computation Worksheet for the run.",
+          "expected": "Line \"Standard Deduction u/s 16(ia) [Test Mode]\" shows 0."
+        },
+        {
+          "action": "Check the payroll results / logs (D2) for the employee.",
+          "expected": "APPLIED_DEDUCTION = 0; NET_TAXABLE_SAL = 10,00,000."
+        },
+        {
+          "action": "Clean up: roll back the payroll flow.",
+          "expected": "Payroll results for the flow are removed."
+        }
+      ],
+      "expected_result": "Deduction 0; taxable salary 10,00,000.",
+      "data_fields": [
+        {
+          "name": "income_type",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "NON_SALARIED"
+        },
+        {
+          "name": "tax_regime",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "NEW"
+        },
+        {
+          "name": "gross_salary",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "1000000"
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "Payroll output (D2): APPLIED_DEDUCTION = 0.00, NET_TAXABLE_SAL = 1000000.00",
+      "source_section": "6. QA Acceptance Criteria & Test Matrix",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/payroll_glossary.md#Statement of Earnings (SOE)",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-09",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "BR-01 (including pension income)",
+      "title": "Pension income is treated as salary and gets the 80,000 deduction",
+      "type": "positive",
+      "priority": "medium",
+      "covers": [
+        "AC1"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only (FDD target environment).",
+        "Tax setup rule IND_STD_DED_TEST_80K has STD_DED_LIMIT = 80000.00 (TC-01).",
+        "A test employee exists with the income type, regime and gross salary in the test data.",
+        "Runs a payroll flow in a shared environment: roll it back after the test.",
+        "Test employee's salary income is pension income (classified as SALARIED per BR-01)."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator (QA / UAT sandbox).",
+          "expected": ""
+        },
+        {
+          "action": "Confirm the test employee's Income Type, Tax Regime and annual Gross Salary in the Employee Master as in the test data.",
+          "expected": "Employee data matches the test data."
+        },
+        {
+          "action": "Navigator > My Client Groups > Payroll > Submit a Flow; select the Legislative Data Group and the Calculate Payroll flow pattern.",
+          "expected": "Calculate Payroll parameters page opens."
+        },
+        {
+          "action": "Enter a new Payroll Flow name, the Payroll and the current Payroll Period from the test data, then Submit.",
+          "expected": "Flow is submitted and appears on Payroll Flows."
+        },
+        {
+          "action": "Wait until the flow status is Completed.",
+          "expected": "Flow status: Completed, no errors for the employee."
+        },
+        {
+          "action": "Open the employee's Tax Computation Worksheet for the run.",
+          "expected": "Line \"Standard Deduction u/s 16(ia) [Test Mode]\" shows 80,000."
+        },
+        {
+          "action": "Check the payroll results / logs (D2) for the employee.",
+          "expected": "APPLIED_DEDUCTION = 80,000; NET_TAXABLE_SAL = 5,20,000."
+        },
+        {
+          "action": "Clean up: roll back the payroll flow.",
+          "expected": "Payroll results for the flow are removed."
+        }
+      ],
+      "expected_result": "Deduction 80,000; taxable salary 5,20,000.",
+      "data_fields": [
+        {
+          "name": "income_type",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "SALARIED"
+        },
+        {
+          "name": "tax_regime",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "NEW"
+        },
+        {
+          "name": "gross_salary",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "600000"
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "Payroll output (D2): APPLIED_DEDUCTION = 80000.00, NET_TAXABLE_SAL = 520000.00",
+      "source_section": "2. Business Rules & Calculation Logic",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/payroll_glossary.md#Statement of Earnings (SOE)",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-10",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "5.2 Mid-Year Joiners",
+      "title": "Mid-year joiner gets the full 80,000 - the cap is not prorated by months of service",
+      "type": "positive",
+      "priority": "medium",
+      "covers": [
+        "AC8"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only (FDD target environment).",
+        "Tax setup rule IND_STD_DED_TEST_80K has STD_DED_LIMIT = 80000.00 (TC-01).",
+        "A test employee exists with the income type, regime and gross salary in the test data.",
+        "Runs a payroll flow in a shared environment: roll it back after the test.",
+        "Test employee joined mid-year (hire date about 6 months ago)."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator (QA / UAT sandbox).",
+          "expected": ""
+        },
+        {
+          "action": "Confirm the test employee's Income Type, Tax Regime and annual Gross Salary in the Employee Master as in the test data.",
+          "expected": "Employee data matches the test data."
+        },
+        {
+          "action": "Navigator > My Client Groups > Payroll > Submit a Flow; select the Legislative Data Group and the Calculate Payroll flow pattern.",
+          "expected": "Calculate Payroll parameters page opens."
+        },
+        {
+          "action": "Enter a new Payroll Flow name, the Payroll and the current Payroll Period from the test data, then Submit.",
+          "expected": "Flow is submitted and appears on Payroll Flows."
+        },
+        {
+          "action": "Wait until the flow status is Completed.",
+          "expected": "Flow status: Completed, no errors for the employee."
+        },
+        {
+          "action": "Open the employee's Tax Computation Worksheet for the run.",
+          "expected": "Line \"Standard Deduction u/s 16(ia) [Test Mode]\" shows 80,000 (not prorated)."
+        },
+        {
+          "action": "Check the payroll results / logs (D2) for the employee.",
+          "expected": "APPLIED_DEDUCTION = 80,000 (not prorated); NET_TAXABLE_SAL = 5,20,000."
+        },
+        {
+          "action": "Clean up: roll back the payroll flow.",
+          "expected": "Payroll results for the flow are removed."
+        }
+      ],
+      "expected_result": "Deduction 80,000 (not prorated); taxable salary 5,20,000.",
+      "data_fields": [
+        {
+          "name": "income_type",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "SALARIED"
+        },
+        {
+          "name": "tax_regime",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "NEW"
+        },
+        {
+          "name": "gross_salary",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "600000"
+        },
+        {
+          "name": "hire_date",
+          "kind": "date",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "-6m"
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "Payroll output (D2): APPLIED_DEDUCTION = 80000.00 for an employee hired 6 months ago",
+      "source_section": "5.2 Edge Cases & Error Handling",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/payroll_glossary.md#Statement of Earnings (SOE)",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-11",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "5.2 Missing Parameter Value",
+      "title": "Negative: STD_DED_LIMIT is NULL - payroll halts with ERR_TAX_004",
+      "type": "negative",
+      "priority": "high",
+      "covers": [
+        "AC7"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only; changing the setup affects every payroll run in the pod.",
+        "Needs page object: Tax Setup / Master screen (not in the app catalogue yet)."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator.",
+          "expected": ""
+        },
+        {
+          "action": "In the Tax Setup / Master screen set STD_DED_LIMIT for IND_STD_DED_TEST_80K to NULL (empty) (QA sandbox only).",
+          "expected": "STD_DED_LIMIT = NULL (empty)."
+        },
+        {
+          "action": "Submit the Calculate Payroll flow with a new Payroll Flow name, the Payroll and the current Payroll Period.",
+          "expected": "Flow is submitted."
+        },
+        {
+          "action": "Open the flow on Payroll Flows and read its status and messages.",
+          "expected": "Payroll processing is halted with error ERR_TAX_004; no deduction is calculated."
+        },
+        {
+          "action": "Clean up: set STD_DED_LIMIT back to 80000.00 and roll back or cancel the flow.",
+          "expected": "Setup restored to 80000.00."
+        }
+      ],
+      "expected_result": "Payroll halted; error ERR_TAX_004 raised.",
+      "data_fields": [
+        {
+          "name": "std_ded_limit",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": ""
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "No payroll output rows (D2) are created for the halted flow",
+      "source_section": "5.2 Edge Cases & Error Handling",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STD-DED-80K-12",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "5.2 Missing Parameter Value",
+      "title": "Negative: STD_DED_LIMIT is 0 - payroll halts with ERR_TAX_004",
+      "type": "negative",
+      "priority": "high",
+      "covers": [
+        "AC7"
+      ],
+      "preconditions": [
+        "QA / UAT sandbox only; changing the setup affects every payroll run in the pod.",
+        "Needs page object: Tax Setup / Master screen (not in the app catalogue yet)."
+      ],
+      "steps": [
+        {
+          "action": "Sign in as the payroll administrator.",
+          "expected": ""
+        },
+        {
+          "action": "In the Tax Setup / Master screen set STD_DED_LIMIT for IND_STD_DED_TEST_80K to 0 (QA sandbox only).",
+          "expected": "STD_DED_LIMIT = 0."
+        },
+        {
+          "action": "Submit the Calculate Payroll flow with a new Payroll Flow name, the Payroll and the current Payroll Period.",
+          "expected": "Flow is submitted."
+        },
+        {
+          "action": "Open the flow on Payroll Flows and read its status and messages.",
+          "expected": "Payroll processing is halted with error ERR_TAX_004; no deduction is calculated."
+        },
+        {
+          "action": "Clean up: set STD_DED_LIMIT back to 80000.00 and roll back or cancel the flow.",
+          "expected": "Setup restored to 80000.00."
+        }
+      ],
+      "expected_result": "Payroll halted; error ERR_TAX_004 raised.",
+      "data_fields": [
+        {
+          "name": "std_ded_limit",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "0"
+        },
+        {
+          "name": "legislative_data_group",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU LEGISLATIVE DATA GROUP"
+        },
+        {
+          "name": "payroll",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "AU MONTHLY PAYROLL"
+        },
+        {
+          "name": "payroll_period",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "%CURRENT%"
+        },
+        {
+          "name": "payroll_flow_name",
+          "kind": "code",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "No payroll output rows (D2) are created for the halted flow",
+      "source_section": "5.2 Edge Cases & Error Handling",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)",
+        "domain/payroll_glossary.md#Roll Back / Mark for Retry",
+        "domain/test_conventions.md#Shared demo environment",
+        "references/RULES.docx"
+      ],
+      "tags": [
+        "payroll",
+        "regression",
+        "standard-deduction"
+      ],
+      "review": "draft"
+    }
+  ]
+}

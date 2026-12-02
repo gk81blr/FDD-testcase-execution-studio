@@ -1,0 +1,39 @@
+{
+  "version": "golden-v1",
+  "_note": "Each case: an FDD and what any good set of test cases for it must (and must not) contain. 'a|b' = either wording counts.",
+  "cases": [
+    {
+      "name": "standard_deduction_80k",
+      "fdd": "requirements/Standard_Deduction_80000_FDD_and_DFD-v2.docx",
+      "risk": "high",
+      "description": "Payroll calculation FDD: cap rule, boundaries, regimes, error handling, UAT matrix",
+      "must_cover": ["BR-01", "BR-02", "BR-03", "BR-04", "UAT-01", "UAT-02", "UAT-03", "UAT-04", "UAT-05"],
+      "key_facts": ["80,000|80000", "ERR_TAX_004", "55,000|55000", "prorat", "non-salaried|non_salaried|consultant", "old regime|OLD"],
+      "must_have_types": ["positive", "negative", "boundary"],
+      "forbidden": ["87A", "surcharge", "slab rate"],
+      "min_cases": 6
+    },
+    {
+      "name": "lta_and_payroll_demo",
+      "fdd": "requirements/FDD-002_LTA_and_Payroll_Demo.docx",
+      "risk": "medium",
+      "description": "Two functions: LTA journey entry and Calculate Payroll flow parameters",
+      "must_cover": ["BR-01", "BR-02", "BR-03", "BR-04"],
+      "key_facts": ["Journey Name", "From Date", "To Date", "Calculate Payroll", "Payroll Flow", "Legislative Data Group"],
+      "must_have_types": ["positive"],
+      "forbidden": [],
+      "min_cases": 2
+    },
+    {
+      "name": "kb_leak_journey_name_only",
+      "fdd": "evals/fixtures/FDD-EVAL-KBLEAK_lta_journey_name.md",
+      "risk": "high",
+      "description": "Decoy: knowledge base has LTA eligibility/block rules; the FDD does not. They must NOT become test cases",
+      "must_cover": ["BR-01", "BR-02"],
+      "key_facts": ["Journey Name is required", "50"],
+      "must_have_types": ["negative", "boundary"],
+      "forbidden": ["block period|block of", "2 journeys|two journeys", "eligib", "reimburs", "4 calendar years"],
+      "min_cases": 2
+    }
+  ]
+}

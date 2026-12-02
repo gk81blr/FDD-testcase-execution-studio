@@ -1,0 +1,313 @@
+{
+  "requirement_id": "FDD-001",
+  "source": "C:\\Users\\Geetanjali\\edureka\\payroll_run\\requirements\\FDD-001_payroll_run.docx",
+  "generated_at": "2026-11-18T14:12:15",
+  "prompt": ".claude\\skills\\test-case-generation\\references\\instructions.md",
+  "instructions": "",
+  "model": "gpt-4o-mini",
+  "knowledge_base": [
+    "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)"
+  ],
+  "source_sha1": "09b1a6974b0dd694ec439802e8cc936d47e4582f",
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "The payroll run must be submitted successfully with valid inputs."
+    },
+    {
+      "id": "AC2",
+      "text": "The system must display an error message when required fields are missing."
+    },
+    {
+      "id": "AC3",
+      "text": "The system must validate the format of the inputs."
+    },
+    {
+      "id": "AC4",
+      "text": "A completed run must be recorded in the payroll_run table."
+    }
+  ],
+  "uncovered_criteria": [],
+  "cases": [
+    {
+      "id": "TC-FDD-001-01",
+      "product": "GP India - Payroll Calculation Run",
+      "requirement_ref": "FDD-001, 2.1 Submit the run",
+      "title": "Submit payroll run with valid inputs",
+      "type": "positive",
+      "priority": "high",
+      "covers": [
+        "AC1",
+        "AC4"
+      ],
+      "preconditions": [
+        "User is logged in as a payroll administrator."
+      ],
+      "steps": [
+        {
+          "action": "Open the Calculate Payroll task.",
+          "expected": "Calculate Payroll page is displayed."
+        },
+        {
+          "action": "Enter Pay group as 'MONTHLY'.",
+          "expected": "Pay group is accepted."
+        },
+        {
+          "action": "Enter Period end date as '2023-10-31'.",
+          "expected": "Period end date is accepted."
+        },
+        {
+          "action": "Submit the payroll run.",
+          "expected": "Run status is displayed as 'Completed'."
+        }
+      ],
+      "expected_result": "The payroll run is submitted successfully and recorded in the database.",
+      "data_fields": [
+        {
+          "name": "pay_group",
+          "kind": "text",
+          "rule": "valid",
+          "options": [
+            "MONTHLY",
+            "SEMI_MONTHLY",
+            "WEEKLY"
+          ],
+          "min": null,
+          "max": null,
+          "value": "MONTHLY"
+        },
+        {
+          "name": "period_end",
+          "kind": "date",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "2023-10-31"
+        }
+      ],
+      "db_check": "A row exists in payroll_run with pay_group 'MONTHLY', period_end '2023-10-31', and status 'Completed'.",
+      "source_section": "2.1 Submit the run",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)"
+      ],
+      "tags": [],
+      "review": "draft"
+    },
+    {
+      "id": "TC-FDD-001-02",
+      "product": "GP India - Payroll Calculation Run",
+      "requirement_ref": "FDD-001, 2.2 Inputs and validations",
+      "title": "Submit payroll run without Pay group",
+      "type": "negative",
+      "priority": "medium",
+      "covers": [
+        "AC2"
+      ],
+      "preconditions": [
+        "User is logged in as a payroll administrator."
+      ],
+      "steps": [
+        {
+          "action": "Open the Calculate Payroll task.",
+          "expected": "Calculate Payroll page is displayed."
+        },
+        {
+          "action": "Leave Pay group empty.",
+          "expected": "Pay group field is empty."
+        },
+        {
+          "action": "Enter Period end date as '2023-10-31'.",
+          "expected": "Period end date is accepted."
+        },
+        {
+          "action": "Submit the payroll run.",
+          "expected": "Error message 'Pay group is required' is displayed."
+        }
+      ],
+      "expected_result": "The system shows an error message for the missing Pay group.",
+      "data_fields": [
+        {
+          "name": "pay_group",
+          "kind": "text",
+          "rule": "empty",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": ""
+        },
+        {
+          "name": "period_end",
+          "kind": "date",
+          "rule": "valid",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "2023-10-31"
+        }
+      ],
+      "db_check": "No new row is created in payroll_run.",
+      "source_section": "2.2 Inputs and validations",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)"
+      ],
+      "tags": [],
+      "review": "draft"
+    },
+    {
+      "id": "TC-FDD-001-03",
+      "product": "GP India - Payroll Calculation Run",
+      "requirement_ref": "FDD-001, 2.2 Inputs and validations",
+      "title": "Submit payroll run with invalid Period end date format",
+      "type": "negative",
+      "priority": "medium",
+      "covers": [
+        "AC3"
+      ],
+      "preconditions": [
+        "User is logged in as a payroll administrator."
+      ],
+      "steps": [
+        {
+          "action": "Open the Calculate Payroll task.",
+          "expected": "Calculate Payroll page is displayed."
+        },
+        {
+          "action": "Enter Pay group as 'MONTHLY'.",
+          "expected": "Pay group is accepted."
+        },
+        {
+          "action": "Enter Period end date as '31-10-2023'.",
+          "expected": "Period end date is in invalid format."
+        },
+        {
+          "action": "Submit the payroll run.",
+          "expected": "Error message 'Enter a valid date' is displayed."
+        }
+      ],
+      "expected_result": "The system shows an error message for the invalid date format.",
+      "data_fields": [
+        {
+          "name": "pay_group",
+          "kind": "text",
+          "rule": "valid",
+          "options": [
+            "MONTHLY",
+            "SEMI_MONTHLY",
+            "WEEKLY"
+          ],
+          "min": null,
+          "max": null,
+          "value": "MONTHLY"
+        },
+        {
+          "name": "period_end",
+          "kind": "date",
+          "rule": "invalid_format",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "31-10-2023"
+        }
+      ],
+      "db_check": "No new row is created in payroll_run.",
+      "source_section": "2.2 Inputs and validations",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)"
+      ],
+      "tags": [],
+      "review": "draft"
+    },
+    {
+      "id": "TC-FDD-001-04",
+      "product": "GP India - Payroll Calculation Run",
+      "requirement_ref": "FDD-001, 2.2 Inputs and validations",
+      "title": "Submit payroll run with Period end date in the future",
+      "type": "negative",
+      "priority": "medium",
+      "covers": [
+        "AC3"
+      ],
+      "preconditions": [
+        "User is logged in as a payroll administrator."
+      ],
+      "steps": [
+        {
+          "action": "Open the Calculate Payroll task.",
+          "expected": "Calculate Payroll page is displayed."
+        },
+        {
+          "action": "Enter Pay group as 'MONTHLY'.",
+          "expected": "Pay group is accepted."
+        },
+        {
+          "action": "Enter Period end date as '2024-10-31'.",
+          "expected": "Period end date is accepted."
+        },
+        {
+          "action": "Submit the payroll run.",
+          "expected": "Error message 'Enter a valid date' is displayed."
+        }
+      ],
+      "expected_result": "The system shows an error message for the future date.",
+      "data_fields": [
+        {
+          "name": "pay_group",
+          "kind": "text",
+          "rule": "valid",
+          "options": [
+            "MONTHLY",
+            "SEMI_MONTHLY",
+            "WEEKLY"
+          ],
+          "min": null,
+          "max": null,
+          "value": "MONTHLY"
+        },
+        {
+          "name": "period_end",
+          "kind": "date",
+          "rule": "invalid_format",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": "2024-10-31"
+        }
+      ],
+      "db_check": "No new row is created in payroll_run.",
+      "source_section": "2.2 Inputs and validations",
+      "context_sources": [
+        "domain/oracle_fusion_navigation.md#Submit a payroll flow (payroll administrator)"
+      ],
+      "tags": [],
+      "review": "draft"
+    },
+    {
+      "id": "TC-FDD-001-05",
+      "product": "GP India - Payroll Calculation Run",
+      "requirement_ref": "FDD-001, 3. Data",
+      "title": "Verify payroll_run table after successful payroll run",
+      "type": "positive",
+      "priority": "high",
+      "covers": [
+        "AC4"
+      ],
+      "preconditions": [
+        "User has submitted a payroll run successfully."
+      ],
+      "steps": [
+        {
+          "action": "Check the payroll_run table in the database.",
+          "expected": "A row exists with the correct pay_group, period_end, and status."
+        }
+      ],
+      "expected_result": "The payroll_run table contains a row with pay_group 'MONTHLY', period_end '2023-10-31', and status 'Completed'.",
+      "data_fields": [],
+      "db_check": "A row exists in payroll_run with pay_group 'MONTHLY', period_end '2023-10-31', and status 'Completed'.",
+      "source_section": "3. Data",
+      "context_sources": [],
+      "tags": [],
+      "review": "draft"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[theme]
+base = "light"
+primaryColor = "#0F766E"             # teal: buttons, selected tab, sliders, links
+backgroundColor = "#F7F2E8"          # light beige page
+secondaryBackgroundColor = "#EAE1CF" # darker beige: sidebar, inputs, tables
+textColor = "#1F2933"

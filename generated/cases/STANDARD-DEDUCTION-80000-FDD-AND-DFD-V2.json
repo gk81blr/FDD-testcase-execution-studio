@@ -1,0 +1,479 @@
+{
+  "requirement_id": "STANDARD-DEDUCTION-80000-FDD-AND-DFD-V2",
+  "source": "C:\\Users\\Geetanjali\\edureka\\payroll_run\\requirements\\Standard_Deduction_80000_FDD_and_DFD-v2.docx",
+  "generated_at": "2026-11-18T09:09:50",
+  "prompt": ".claude\\skills\\test-case-generation\\references\\instructions.md",
+  "instructions": "",
+  "model": "gpt-4o-mini",
+  "knowledge_base": [
+    "domain/payroll_glossary.md#Calculate Payroll",
+    "domain/test_conventions.md#Priorities"
+  ],
+  "source_sha1": "6da6a0ffd827e577933fd14a72c1e5f7d046f63b",
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "Verify that the standard deduction applies exclusively to salaried taxpayers."
+    },
+    {
+      "id": "AC2",
+      "text": "Verify that the statutory cap parameter is set to \u20b980,000 in the Tax Setup table."
+    },
+    {
+      "id": "AC3",
+      "text": "Verify that the allowable deduction does not exceed the lesser of the employee's Gross Salary or \u20b980,000."
+    },
+    {
+      "id": "AC4",
+      "text": "Verify that the net taxable salary does not drop below \u20b90 due to the standard deduction."
+    },
+    {
+      "id": "AC5",
+      "text": "Verify that the \u20b980,000 limit applies uniformly across both tax regimes."
+    },
+    {
+      "id": "AC6",
+      "text": "Verify that the deduction is capped at the gross salary if it is below \u20b980,000."
+    },
+    {
+      "id": "AC7",
+      "text": "Verify that an error is raised if the STD_DED_LIMIT is NULL or 0."
+    },
+    {
+      "id": "AC8",
+      "text": "Verify that the threshold is not prorated for mid-year joiners."
+    }
+  ],
+  "uncovered_criteria": [
+    "AC2"
+  ],
+  "cases": [
+    {
+      "id": "TC-STANDARD-DEDUCTION-80000-FDD-AND-DFD-V2-01",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "BR-01, UAT-01",
+      "title": "Standard Salaried Employee (Happy Path)",
+      "type": "positive",
+      "priority": "high",
+      "covers": [
+        "AC1",
+        "AC3",
+        "AC4"
+      ],
+      "preconditions": [
+        "User is logged in as Payroll Admin."
+      ],
+      "steps": [
+        {
+          "action": "Check the Tax Setup table for the standard deduction.",
+          "expected": "Standard Deduction is \u20b980,000."
+        },
+        {
+          "action": "Run payroll for a salaried employee with a gross salary of \u20b912,00,000.",
+          "expected": "Payroll run completes successfully."
+        },
+        {
+          "action": "Verify the payroll output.",
+          "expected": "Expected Deduction is \u20b980,000 and Taxable Salary is \u20b911,20,000."
+        }
+      ],
+      "expected_result": "The deduction and taxable salary are calculated correctly.",
+      "data_fields": [
+        {
+          "name": "GROSS_SALARY",
+          "kind": "amount",
+          "rule": "valid",
+          "options": [],
+          "min": 0.0,
+          "max": 1200000.0,
+          "value": "1200000"
+        },
+        {
+          "name": "TAX_REGIME",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [
+            "New"
+          ],
+          "min": null,
+          "max": null,
+          "value": "New"
+        }
+      ],
+      "db_check": "The Tax Setup table has STD_DED_LIMIT set to \u20b980,000.",
+      "source_section": "6. QA Acceptance Criteria & Test Matrix",
+      "context_sources": [
+        "domain/payroll_glossary.md#Calculate Payroll",
+        "domain/test_conventions.md#Priorities"
+      ],
+      "tags": [
+        "payroll"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STANDARD-DEDUCTION-80000-FDD-AND-DFD-V2-02",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "BR-02, UAT-02",
+      "title": "Standard Salaried (Old Regime Verification)",
+      "type": "positive",
+      "priority": "high",
+      "covers": [
+        "AC1",
+        "AC3",
+        "AC5"
+      ],
+      "preconditions": [
+        "User is logged in as Payroll Admin."
+      ],
+      "steps": [
+        {
+          "action": "Check the Tax Setup table for the standard deduction.",
+          "expected": "Standard Deduction is \u20b980,000."
+        },
+        {
+          "action": "Run payroll for a salaried employee with a gross salary of \u20b910,00,000 under the old regime.",
+          "expected": "Payroll run completes successfully."
+        },
+        {
+          "action": "Verify the payroll output.",
+          "expected": "Expected Deduction is \u20b980,000 and Taxable Salary is \u20b99,20,000."
+        }
+      ],
+      "expected_result": "The deduction and taxable salary are calculated correctly under the old regime.",
+      "data_fields": [
+        {
+          "name": "GROSS_SALARY",
+          "kind": "amount",
+          "rule": "valid",
+          "options": [],
+          "min": 0.0,
+          "max": 1000000.0,
+          "value": "1000000"
+        },
+        {
+          "name": "TAX_REGIME",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [
+            "Old"
+          ],
+          "min": null,
+          "max": null,
+          "value": "Old"
+        }
+      ],
+      "db_check": "The Tax Setup table has STD_DED_LIMIT set to \u20b980,000.",
+      "source_section": "6. QA Acceptance Criteria & Test Matrix",
+      "context_sources": [
+        "domain/payroll_glossary.md#Calculate Payroll",
+        "domain/test_conventions.md#Priorities"
+      ],
+      "tags": [
+        "payroll"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STANDARD-DEDUCTION-80000-FDD-AND-DFD-V2-03",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "BR-03, UAT-03",
+      "title": "Boundary Test: Salary Below Cap",
+      "type": "boundary",
+      "priority": "high",
+      "covers": [
+        "AC3",
+        "AC4",
+        "AC6"
+      ],
+      "preconditions": [
+        "User is logged in as Payroll Admin."
+      ],
+      "steps": [
+        {
+          "action": "Check the Tax Setup table for the standard deduction.",
+          "expected": "Standard Deduction is \u20b980,000."
+        },
+        {
+          "action": "Run payroll for a salaried employee with a gross salary of \u20b965,000.",
+          "expected": "Payroll run completes successfully."
+        },
+        {
+          "action": "Verify the payroll output.",
+          "expected": "Expected Deduction is \u20b965,000 and Taxable Salary is \u20b90."
+        }
+      ],
+      "expected_result": "The deduction is capped at gross salary and taxable salary is zero.",
+      "data_fields": [
+        {
+          "name": "GROSS_SALARY",
+          "kind": "amount",
+          "rule": "valid",
+          "options": [],
+          "min": 0.0,
+          "max": 65000.0,
+          "value": "65000"
+        },
+        {
+          "name": "TAX_REGIME",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [
+            "New"
+          ],
+          "min": null,
+          "max": null,
+          "value": "New"
+        }
+      ],
+      "db_check": "The Tax Setup table has STD_DED_LIMIT set to \u20b980,000.",
+      "source_section": "6. QA Acceptance Criteria & Test Matrix",
+      "context_sources": [
+        "domain/payroll_glossary.md#Calculate Payroll",
+        "domain/test_conventions.md#Priorities"
+      ],
+      "tags": [
+        "payroll"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STANDARD-DEDUCTION-80000-FDD-AND-DFD-V2-04",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "BR-03, UAT-04",
+      "title": "Boundary Test: Exact Threshold Match",
+      "type": "boundary",
+      "priority": "high",
+      "covers": [
+        "AC3",
+        "AC4"
+      ],
+      "preconditions": [
+        "User is logged in as Payroll Admin."
+      ],
+      "steps": [
+        {
+          "action": "Check the Tax Setup table for the standard deduction.",
+          "expected": "Standard Deduction is \u20b980,000."
+        },
+        {
+          "action": "Run payroll for a salaried employee with a gross salary of \u20b980,000.",
+          "expected": "Payroll run completes successfully."
+        },
+        {
+          "action": "Verify the payroll output.",
+          "expected": "Expected Deduction is \u20b980,000 and Taxable Salary is \u20b90."
+        }
+      ],
+      "expected_result": "The deduction equals the gross salary and taxable salary is zero.",
+      "data_fields": [
+        {
+          "name": "GROSS_SALARY",
+          "kind": "amount",
+          "rule": "valid",
+          "options": [],
+          "min": 0.0,
+          "max": 80000.0,
+          "value": "80000"
+        },
+        {
+          "name": "TAX_REGIME",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [
+            "New"
+          ],
+          "min": null,
+          "max": null,
+          "value": "New"
+        }
+      ],
+      "db_check": "The Tax Setup table has STD_DED_LIMIT set to \u20b980,000.",
+      "source_section": "6. QA Acceptance Criteria & Test Matrix",
+      "context_sources": [
+        "domain/payroll_glossary.md#Calculate Payroll",
+        "domain/test_conventions.md#Priorities"
+      ],
+      "tags": [
+        "payroll"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STANDARD-DEDUCTION-80000-FDD-AND-DFD-V2-05",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "BR-01, UAT-05",
+      "title": "Negative Test: Non-Salaried / Consultant",
+      "type": "negative",
+      "priority": "high",
+      "covers": [
+        "AC1"
+      ],
+      "preconditions": [
+        "User is logged in as Payroll Admin."
+      ],
+      "steps": [
+        {
+          "action": "Check the Tax Setup table for the standard deduction.",
+          "expected": "Standard Deduction is \u20b980,000."
+        },
+        {
+          "action": "Run payroll for a non-salaried employee with a gross salary of \u20b910,00,000.",
+          "expected": "Payroll run completes successfully."
+        },
+        {
+          "action": "Verify the payroll output.",
+          "expected": "Expected Deduction is \u20b90 and Taxable Salary is \u20b910,00,000."
+        }
+      ],
+      "expected_result": "The deduction is zero for non-salaried individuals.",
+      "data_fields": [
+        {
+          "name": "GROSS_SALARY",
+          "kind": "amount",
+          "rule": "valid",
+          "options": [],
+          "min": 0.0,
+          "max": 1000000.0,
+          "value": "1000000"
+        },
+        {
+          "name": "INCOME_TYPE",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [
+            "NON_SALARIED"
+          ],
+          "min": null,
+          "max": null,
+          "value": "NON_SALARIED"
+        },
+        {
+          "name": "TAX_REGIME",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [
+            "New"
+          ],
+          "min": null,
+          "max": null,
+          "value": "New"
+        }
+      ],
+      "db_check": "The Tax Setup table has STD_DED_LIMIT set to \u20b980,000.",
+      "source_section": "6. QA Acceptance Criteria & Test Matrix",
+      "context_sources": [
+        "domain/payroll_glossary.md#Calculate Payroll",
+        "domain/test_conventions.md#Priorities"
+      ],
+      "tags": [
+        "payroll"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STANDARD-DEDUCTION-80000-FDD-AND-DFD-V2-06",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "BR-04",
+      "title": "Verify Error Handling for NULL STD_DED_LIMIT",
+      "type": "negative",
+      "priority": "medium",
+      "covers": [
+        "AC7"
+      ],
+      "preconditions": [
+        "User is logged in as Payroll Admin.",
+        "Set STD_DED_LIMIT to NULL."
+      ],
+      "steps": [
+        {
+          "action": "Attempt to run payroll.",
+          "expected": "Payroll processing is halted."
+        },
+        {
+          "action": "Check for error message.",
+          "expected": "Error ERR_TAX_004 is raised."
+        }
+      ],
+      "expected_result": "Payroll processing is halted and the appropriate error is raised.",
+      "data_fields": [
+        {
+          "name": "STD_DED_LIMIT",
+          "kind": "amount",
+          "rule": "fixed",
+          "options": [],
+          "min": null,
+          "max": null,
+          "value": null
+        }
+      ],
+      "db_check": "Payroll run is not created.",
+      "source_section": "5.2 Edge Cases & Error Handling",
+      "context_sources": [
+        "domain/payroll_glossary.md#Calculate Payroll",
+        "domain/test_conventions.md#Priorities"
+      ],
+      "tags": [
+        "payroll"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "TC-STANDARD-DEDUCTION-80000-FDD-AND-DFD-V2-07",
+      "product": "GP India - Standard Deduction",
+      "requirement_ref": "BR-04",
+      "title": "Verify Mid-Year Joiners Handling",
+      "type": "positive",
+      "priority": "medium",
+      "covers": [
+        "AC8"
+      ],
+      "preconditions": [
+        "User is logged in as Payroll Admin."
+      ],
+      "steps": [
+        {
+          "action": "Run payroll for a mid-year joiner with a gross salary of \u20b91,00,000.",
+          "expected": "Payroll run completes successfully."
+        },
+        {
+          "action": "Verify the payroll output.",
+          "expected": "Expected Deduction is \u20b980,000 and Taxable Salary is \u20b920,000."
+        }
+      ],
+      "expected_result": "The deduction is applied fully regardless of join date.",
+      "data_fields": [
+        {
+          "name": "GROSS_SALARY",
+          "kind": "amount",
+          "rule": "valid",
+          "options": [],
+          "min": 0.0,
+          "max": 1000000.0,
+          "value": "100000"
+        },
+        {
+          "name": "TAX_REGIME",
+          "kind": "text",
+          "rule": "fixed",
+          "options": [
+            "New"
+          ],
+          "min": null,
+          "max": null,
+          "value": "New"
+        }
+      ],
+      "db_check": "The Tax Setup table has STD_DED_LIMIT set to \u20b980,000.",
+      "source_section": "5.2 Edge Cases & Error Handling",
+      "context_sources": [
+        "domain/payroll_glossary.md#Calculate Payroll",
+        "domain/test_conventions.md#Priorities"
+      ],
+      "tags": [
+        "payroll"
+      ],
+      "review": "draft"
+    }
+  ]
+}
